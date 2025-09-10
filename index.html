@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pakistan Tax Calculator</title>
+    <!-- Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM from CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel Standalone to transform JSX in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Simplified icon components using inline SVG paths from Lucide
+        const Briefcase = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>;
+        const Monitor = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>;
+        const Building2 = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M14 22V10M17 10h-2M15 10v12M17 22H7M7 22V8h5.5l5.5 4v10H7M3 22h18" /></svg>;
+        const Banknote = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>;
+        const Hospital = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M12 2L12 22" /><path d="M22 12L2 12" /><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z" /></svg>;
+        const GraduationCap = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M10 15v4a2 2 0 0 0 2 2h8M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 7v10M22 7v10" /></svg>;
+        const Utensils = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><line x1="10" y1="2" x2="10" y2="22" /><line x1="14" y1="2" x2="14" y2="22" /><path d="M2 10h20" /></svg>;
+        const Phone = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 16.92v3.08a2 2 0 0 1-2 2l-3-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2z" /><path d="M14 6L14 3a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3" /></svg>;
+        const Home = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M9 22L15 22V10L12 2L9 10L9 22" /></svg>;
+        const ShoppingBag = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>;
+        const Factory = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M2 22h20M13 22V12h-2v10M2 10h20V4h-2V6H4V4H2z" /><path d="M10 4V2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></svg>;
+        const Pill = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z" /><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" /></svg>;
+        const Car = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M19 17h-2c-1.1 0-2-.9-2-2V9c0-1.1.9-2 2-2h2c1.1 0 2 .9 2 2v6c0 1.1-.9 2-2 2z" /><path d="M7 17H5c-1.1 0-2-.9-2-2V9c0-1.1.9-2 2-2h2c1.1 0 2 .9 2 2v6c0 1.1-.9 2-2 2z" /><path d="M12 17h-2c-1.1 0-2-.9-2-2V9c0-1.1.9-2 2-2h2c1.1 0 2 .9 2 2v6c0 1.1-.9 2-2 2z" /></svg>;
+        const Package = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M16 16v2a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2" /><path d="M20 16v2a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2" /><path d="M8 8V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4" /><path d="M2 16h20" /><path d="M20 8H4" /><path d="M16 8v8M8 8v8" /></svg>;
+        const Wheat = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M12 2v20M2 12h20" /><path d="M12 2L6 8 12 14 18 8z" /></svg>;
+        const Pickaxe = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M19.78 4.22a.5.5 0 0 0-.7-.7l-15 15a.5.5 0 0 0 .7.7z" /><path d="M9 16l-3-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2l-3 3" /><path d="M15 8l3 3a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2l3-3" /></svg>;
+        const Fuel = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M15 2H9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h6c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" /><path d="M21 2v20H3V2h18M12 12v10" /></svg>;
+        const Sparkles = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M12 2V.5M12 24v-2.5M2 12H.5M24 12h-2.5" /><path d="M18.364 5.636l1.768-1.768M5.636 18.364l-1.768 1.768M5.636 5.636L3.868 3.868M18.364 18.364l-1.768-1.768" /></svg>;
+        const ChevronDown = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M6 9l6 6 6-6" /></svg>;
+
+        function App() {
+            const [netAmount, setNetAmount] = useState(195000);
+            const [province, setProvince] = useState("SRB");
+            const [industry, setIndustry] = useState("event");
+            const [customSST, setCustomSST] = useState(15);
+            const [customWHT, setCustomWHT] = useState(15);
+            const [result, setResult] = useState(null);
+            const [showDropdown, setShowDropdown] = useState(false);
+
+            // Hard-coded 2025 rates
+            const provinceSST = {
+                SRB: 0.15,
+                PRA: 0.16,
+                KPRA: 0.15,
+                BRA: 0.15
+            };
+
+            const industries = {
+                event: { label: "Event Management", icon: Briefcase, type: "service", sst: null, wht: 0.15 },
+                it_local: { label: "IT / Software (Local)", icon: Monitor, type: "service", sst: null, wht: 0.15 },
+                it_export: { label: "IT / Software (Export)", icon: Monitor, type: "service", sst: 0.0, wht: 0.0025 },
+                consultancy: { label: "Consulting / Professional", icon: Briefcase, type: "service", sst: null, wht: 0.15 },
+                construction: { label: "Construction", icon: Building2, type: "service", sst: null, wht: 0.075 },
+                banking: { label: "Banking / Financial", icon: Banknote, type: "service", sst: null, wht: 0.20 },
+                insurance: { label: "Insurance Services", icon: Briefcase, type: "service", sst: null, wht: 0.15 },
+                healthcare: { label: "Healthcare (Exempt)", icon: Hospital, type: "service", sst: 0.0, wht: 0.0 },
+                education: { label: "Education (Exempt)", icon: GraduationCap, type: "service", sst: 0.0, wht: 0.0 },
+                hospitality: { label: "Hospitality", icon: Utensils, type: "service", sst: null, wht: 0.075 },
+                telecom: { label: "Telecom Services", icon: Phone, type: "service", sst: 0.195, wht: 0.15 },
+                real_estate: { label: "Real Estate / Developers", icon: Home, type: "service", sst: null, wht: 0.10 },
+                retail: { label: "Retail / Goods", icon: ShoppingBag, type: "goods", sst: 0.18, wht: 0.05 },
+                manufacturing: { label: "Manufacturing", icon: Factory, type: "goods", sst: 0.18, wht: 0.05 },
+                pharma: { label: "Pharmaceuticals", icon: Pill, type: "goods", sst: 0.18, wht: 0.05 },
+                automotive: { label: "Automotive & Parts", icon: Car, type: "goods", sst: 0.18, wht: 0.05 },
+                cement: { label: "Cement / Materials", icon: Package, type: "goods", sst: 0.18, wht: 0.05 },
+                fmcg: { label: "FMCG / Food", icon: Utensils, type: "goods", sst: 0.12, wht: 0.05 },
+                agriculture: { label: "Agriculture / Farming", icon: Wheat, type: "goods", sst: 0.0, wht: 0.0 },
+                mining: { label: "Mining & Minerals", icon: Pickaxe, type: "goods", sst: 0.18, wht: 0.05 },
+                energy: { label: "Energy / Oil & Gas", icon: Fuel, type: "goods", sst: 0.18, wht: 0.10 },
+                other: { label: "Other", icon: Sparkles, type: "service", sst: null, wht: 0.15 }
+            };
+
+            const featuredIndustries = [
+                { id: "event", label: "Event Management", icon: Briefcase },
+                { id: "it_local", label: "IT / Software", icon: Monitor },
+                { id: "construction", label: "Construction", icon: Building2 },
+                { id: "retail", label: "Retail / Goods", icon: ShoppingBag },
+                { id: "manufacturing", label: "Manufacturing", icon: Factory },
+                { id: "healthcare", label: "Healthcare", icon: Hospital },
+                { id: "consultancy", label: "Consulting", icon: Briefcase },
+            ];
+
+            const calculate = () => {
+                if (!industries[industry] || !provinceSST[province]) {
+                    console.error("Invalid industry or province selected. Please select from the available options.");
+                    return;
+                }
+                const ind = industries[industry];
+                let salesTaxRate;
+                let whtRate;
+
+                if (industry === 'other') {
+                    salesTaxRate = customSST / 100;
+                    whtRate = customWHT / 100;
+                } else {
+                    if (ind.sst !== null) {
+                        salesTaxRate = ind.sst;
+                    } else if (ind.type === "service") {
+                        salesTaxRate = provinceSST[province];
+                    } else {
+                        salesTaxRate = ind.sst !== undefined ? ind.sst : 0.18;
+                    }
+                    whtRate = ind.wht;
+                }
+
+                const gross = netAmount / (1 - (salesTaxRate + whtRate));
+                const salesTax = gross * salesTaxRate;
+                const wht = gross * whtRate;
+                const base = gross - salesTax;
+
+                setResult({ gross, salesTax, wht, base, net: netAmount, salesTaxRate, whtRate });
+            };
+
+            const fmt = (n) =>
+                n !== null ? n.toLocaleString("en-PK", { maximumFractionDigits: 0 }) : "-";
+
+            const IndustryIcon = ({ id, label, icon: Icon }) => (
+                <div
+                    onClick={() => {
+                        setIndustry(id);
+                        setResult(null);
+                    }}
+                    className={`flex flex-col items-center p-4 rounded-xl cursor-pointer transition-all duration-200
+                        ${industry === id ? 'bg-blue-100 text-blue-700 shadow-md ring-2 ring-blue-500' : 'bg-white hover:bg-gray-50 text-gray-800'}`}
+                >
+                    <Icon size={32} />
+                    <span className="mt-2 text-center text-xs font-semibold">{label}</span>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-200 p-4 font-sans">
+                    <div className="bg-white shadow-2xl rounded-3xl p-6 md:p-10 w-full max-w-xl">
+                        <div className="flex items-center justify-center gap-2 mb-6">
+                            <span className="text-4xl">🇵🇰</span>
+                            <h1 className="text-2xl md:text-3xl font-bold text-gray-800">
+                                Pakistan Tax Calculator
+                            </h1>
+                        </div>
+
+                        <div className="mb-6">
+                            <label className="block mb-2 font-semibold text-gray-700">Desired Net Amount (PKR)</label>
+                            <input
+                                type="number"
+                                value={netAmount}
+                                onChange={(e) => setNetAmount(Number(e.target.value))}
+                                className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 transition-colors"
+                            />
+                        </div>
+
+                        <div className="mb-6">
+                            <label className="block mb-3 font-semibold text-gray-700">Select Industry</label>
+                            <div className="grid grid-cols-3 md:grid-cols-3 gap-4">
+                                {featuredIndustries.map(({ id, label, icon }) => (
+                                    <IndustryIcon key={id} id={id} label={label} icon={icon} />
+                                ))}
+                                <div className="relative">
+                                    <IndustryIcon id="other" label="Other" icon={Sparkles} />
+                                    <button
+                                        onClick={() => setShowDropdown(!showDropdown)}
+                                        className="absolute top-0 right-0 m-1 text-gray-400 hover:text-gray-600 transition"
+                                    >
+                                        <ChevronDown size={16} />
+                                    </button>
+                                </div>
+                            </div>
+                            {showDropdown && (
+                                <div className="mt-4 p-4 bg-gray-50 rounded-xl shadow-inner max-h-48 overflow-y-auto">
+                                    {Object.entries(industries).map(([id, ind]) => (
+                                        <div
+                                            key={id}
+                                            onClick={() => {
+                                                setIndustry(id);
+                                                setShowDropdown(false);
+                                                setResult(null);
+                                            }}
+                                            className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors hover:bg-blue-100
+                                                ${industry === id ? 'bg-blue-100 text-blue-700 font-semibold' : 'text-gray-800'}`}
+                                        >
+                                            {React.createElement(ind.icon, { size: 18 })}
+                                            <span>{ind.label}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {industry !== 'other' && industries[industry].type === "service" && (
+                            <div className="mb-6">
+                                <label className="block mb-2 font-semibold text-gray-700">Select Province</label>
+                                <select
+                                    value={province}
+                                    onChange={(e) => setProvince(e.target.value)}
+                                    className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 transition-colors"
+                                >
+                                    <option value="SRB">Sindh (SRB)</option>
+                                    <option value="PRA">Punjab (PRA)</option>
+                                    <option value="KPRA">KPK (KPRA)</option>
+                                    <option value="BRA">Balochistan (BRA)</option>
+                                </select>
+                            </div>
+                        )}
+
+                        {industry === 'other' && (
+                            <div className="space-y-4 mb-6 p-4 bg-gray-50 rounded-xl shadow-inner">
+                                <label className="block font-semibold text-gray-700">Custom Sales Tax Rate (%)</label>
+                                <input
+                                    type="number"
+                                    value={customSST}
+                                    onChange={(e) => setCustomSST(Number(e.target.value))}
+                                    className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 transition-colors"
+                                />
+                                <label className="block font-semibold text-gray-700">Custom Withholding Tax Rate (%)</label>
+                                <input
+                                    type="number"
+                                    value={customWHT}
+                                    onChange={(e) => setCustomWHT(Number(e.target.value))}
+                                    className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 transition-colors"
+                                />
+                            </div>
+                        )}
+
+                        <button
+                            onClick={calculate}
+                            className="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition-all transform hover:scale-105 shadow-lg"
+                        >
+                            Calculate Taxes
+                        </button>
+
+                        {result && (
+                            <div className="mt-8 bg-gray-50 p-6 rounded-2xl shadow-inner space-y-4">
+                                <h2 className="text-xl font-bold text-gray-800 mb-2">Calculation Breakdown</h2>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="flex items-center gap-2 font-semibold text-gray-800 col-span-2">
+                                        {React.createElement(industries[industry].icon, { size: 20 })}
+                                        <span className="text-base">{industries[industry].label}</span>
+                                    </div>
+                                    <div>
+                                        <p className="text-sm text-gray-600">Sales Tax Rate</p>
+                                        <p className="text-lg font-bold text-gray-900">{(result.salesTaxRate * 100).toFixed(1)}%</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-sm text-gray-600">Withholding Tax Rate</p>
+                                        <p className="text-lg font-bold text-gray-900">{(result.whtRate * 100).toFixed(1)}%</p>
+                                    </div>
+                                </div>
+                                
+                                <hr className="border-gray-200 my-4" />
+
+                                <div className="space-y-2">
+                                    <div className="flex justify-between items-center">
+                                        <p className="text-sm text-gray-600">Base Amount (before taxes):</p>
+                                        <p className="text-xl font-semibold">PKR {fmt(result.base)}</p>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <p className="text-sm text-gray-600">+ Sales Tax:</p>
+                                        <p className="text-lg font-medium text-blue-700">PKR {fmt(result.salesTax)}</p>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <p className="text-sm text-gray-600">= Gross Invoice Amount:</p>
+                                        <p className="text-xl font-bold text-gray-900">PKR {fmt(result.gross)}</p>
+                                    </div>
+                                </div>
+
+                                <hr className="border-gray-200 my-4" />
+
+                                <div className="space-y-2">
+                                    <div className="flex justify-between items-center">
+                                        <p className="text-sm text-gray-600">- Withholding Tax:</p>
+                                        <p className="text-lg font-medium text-red-600">PKR {fmt(result.wht)}</p>
+                                    </div>
+                                    <div className="flex justify-between items-center bg-green-100 rounded-lg p-3">
+                                        <p className="text-lg font-bold text-green-800">✅ Net You Receive:</p>
+                                        <p className="text-2xl font-extrabold text-green-800">PKR {fmt(result.net)}</p>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
